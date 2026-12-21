@@ -2,17 +2,11 @@
 
 from __future__ import annotations
 
-import copy
-import json
-import os
 import re
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-TEMPLATES = os.path.join(HERE, "templates")
-NOTE = "Fitted macromodel: its elements are not parts of the device"
+import template
 
-#: The nets a template names by role, each found from an element of the fit: (element, which of its nodes).
-ROLES = {"inductor-ct": {"end1": ("Cs", 0), "end2": ("Cs", 1), "tap": ("Rct", 1)}}
+NOTE = "Fitted macromodel: its elements are not parts of the device"
 
 
 def name_from(text: str, fallback: str) -> str:
@@ -22,8 +16,11 @@ def name_from(text: str, fallback: str) -> str:
 
 
 def engineering(value: float, unit: str, digits: int):
-    """A value as text and its unit with the prefix that suits it: 5.36e-10 H is ``536`` and ``pH``."""
+    """A value as text and its unit with the prefix that suits it: 5.36e-10 H is ``536`` and ``pH``.
+    circuitRF reads no resistance prefix below milli, so a smaller one stays in ohms."""
     for scale, prefix in ((1e6, "M"), (1e3, "k"), (1.0, ""), (1e-3, "m"), (1e-6, "u"), (1e-9, "n"), (1e-12, "p"), (1e-15, "f")):
+        if unit == "Ohm" and scale < 1e-3:
+            break
         if abs(value) >= scale:
             return "%.*g" % (digits, value / scale), prefix + unit
     return "%.*g" % (digits, value), unit
@@ -73,71 +70,6 @@ def netlist(fit: dict, name: str, reference: bool) -> str:
     return "\n".join(out + ["end %s" % name]) + "\n"
 
 
-# ── templates ────────────────────────────────────────────────────────────────────
-
-
-def _template(fit: dict):
-    """The template drawn with exactly this fit's elements, or None: such a fit is drawn from its netlist."""
-    if not fit["physical"] or not fit["structure"]:
-        return None
-    wanted = set(_elements(fit))
-    for file in sorted(os.listdir(TEMPLATES)):
-        stem, ext = os.path.splitext(file)
-        if ext != ".csch" or not (stem == fit["structure"] or stem.startswith(fit["structure"] + "_")):
-            continue
-        with open(os.path.join(TEMPLATES, file), encoding="utf-8") as f:
-            sheet = json.load(f)
-        if {p["Name"] for v in _parts(sheet, "Var") for p in v["Parameters"]} == wanted:
-            return sheet
-    return None
-
-
-def _parts(sheet: dict, symbol: str) -> list:
-    return [c for c in sheet["Components"] if c["Symbol"] == symbol]
-
-
-def _set(part: dict, name: str, text: str) -> None:
-    next(p for p in part["Parameters"] if p["Name"] == name)["Expression"] = text
-
-
 def schematic(fit: dict, reference: bool):
-    """The structure's own drawing with this fit's values, as ``.csch`` text, or None when no template fits."""
-    sheet = _template(fit)
-    if sheet is None:
-        return None
-    values = _elements(fit)
-    for var in _parts(sheet, "Var"):
-        for p in var["Parameters"]:
-            p["Expression"], p["Unit"] = values[p["Name"]]
-            p["Dimension"] = {"m": "Resistance", "H": "Inductance", "F": "Capacitance"}.get(p["Unit"][-1:], "None")
-
-    pins = _parts(sheet, "Pin")
-    get = lambda pin, name: next(p["Expression"] for p in pin["Parameters"] if p["Name"] == name)
-    roles = ROLES.get(fit["structure"], {})
-    element = {e["name"]: e for e in fit["elements"]}
-    for pin in pins:                          # a port named by role takes the number of the file's port it is
-        role = roles.get(get(pin, "Name"))
-        port = element[role[0]]["nodes"][role[1]] if role else fit["ports"][int(get(pin, "Num")) - 1]
-        _set(pin, "Num", str(fit["ports"].index(port) + 1))
-
-    if reference:
-        _reference_pin(sheet, pins, len(fit["ports"]) + 1)
-    return json.dumps(sheet, indent=2)
-
-
-def _reference_pin(sheet: dict, pins: list, number: int) -> None:
-    """The template's grounds onto a net of their own, with a Pin on it: the cell's reference, not global ground."""
-    grounds = _parts(sheet, "Ground")
-    sheet["Components"] = [c for c in sheet["Components"] if c["Symbol"] != "Ground"]
-    label = lambda x, y: sheet["NetLabels"].append({"X": x, "Y": y, "Name": "ref"})
-    for g in grounds:
-        label(g["X"], g["Y"])
-    pin = copy.deepcopy(pins[0])
-    x = min(c["X"] for c in sheet["Components"])
-    y = max([c["Y"] for c in sheet["Components"]] + [g["Y"] for g in grounds]) + 600
-    pin.update(InstanceName="PIN%d" % number, X=x, Y=y, Rotation="R0", MirrorX=False)
-    pin.pop("LabelOffsets", None)
-    _set(pin, "Num", str(number))
-    _set(pin, "Name", "ref")
-    sheet["Components"].append(pin)
-    label(x + 100, y)                         # a Pin's connection is 100 to its right, unrotated
+    """The structure's own drawing with this fit's values, as ``.csch`` text, or None when no template covers it."""
+    return template.schematic(fit, _elements(fit), reference)

@@ -23,6 +23,12 @@ Each template holds every element the structure can have. When a fit does not ha
 - a **series** element (in the signal path) is replaced by a wire between its two pins;
 - a **shunt or bridging** element is deleted, leaving its two nets apart.
 
+Wires and grounds left on nothing go with it, and so does the element's variable. The table is `OPTIONAL` in
+`../template.py`; the two say the same thing and change together.
+
+Anything else that differs is a mistake in the drawing: an element or variable the fit does not have, one the drawing
+does not have, or an element whose value is not its own variable. The plugin then places nothing and names it.
+
 | Structure | File | Optional elements, and what their absence does |
 |---|---|---|
 | `inductor-pi` | `inductor-pi.csch` | none |
@@ -37,7 +43,7 @@ Each template holds every element the structure can have. When a fit does not ha
 
 **A variant file wins when it exists.** `branchline_lossless.csch` is used for a lossless branch-line fit, and
 `branchline.csch` for every other. Any structure may gain such a file (`<key>_<variant>.csch`) if a variant reads better
-drawn on its own; none is needed.
+drawn on its own, with a line in `VARIANTS` in `../template.py`; none is needed.
 
 **Fits a template does not cover** are drawn from the netlist instead, and the placement says so: a wideband or
 centre-tapped inductor of more than one segment, a line of more than two stages.
@@ -46,5 +52,5 @@ centre-tapped inductor of more than one segment, a line of more than two stages.
 
 `../tools/make_template_netlists.py` writes each topology as a `.cnl` block; each was drawn by circuitRF's own netlist
 drawing and checked to extract back to the same elements, nets and variables. The drawings are a starting point for
-redrawing by hand. **Do not regenerate over a redrawn template**: the script writes netlists, not drawings, and exists to
+redrawing by hand. A redrawn or added template is held by circuitRF's `Snp2leTemplateTests`. **Do not regenerate over a redrawn template**: the script writes netlists, not drawings, and exists to
 check a template or add one.

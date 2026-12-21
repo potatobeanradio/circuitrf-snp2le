@@ -216,12 +216,12 @@ def _reply(p, ctx, seconds) -> Reply:
     changed = {}
     try:
         file, base, about, changed, fit = _fit(p, ctx, seconds)
+        sheet = cell.schematic(fit, _reference(ctx))
     except StillFitting:
         return Reply(messages=[warning("Still fitting. Press Fit to wait for it.")], enabled=_enabled(base))
     except Failed as e:
         views = {name: None for name in VIEWS}
         return Reply(messages=[error(str(e))], views=views, enabled=dict(_enabled(base), commit=False), set=changed)
-    sheet = cell.schematic(fit, _reference(ctx))
     return Reply(readouts=_readouts(file, about, fit), views=_views(ctx, fit, sheet),
                  messages=_messages(base, about, fit, sheet), enabled=_enabled(base), set=changed)
 
@@ -276,9 +276,10 @@ def place(p, ctx):
     export = p["format"] if ctx.headless else "cell"
     try:
         file, p, about, _, fit = _fit(p, ctx, None)
+        name, reference = _name(p, ctx), _reference(ctx)
+        sheet = cell.schematic(fit, reference) if export == "cell" else None
     except Failed as e:
         return Placed([], [error(str(e))])
-    name, reference = _name(p, ctx), _reference(ctx)
     figures = {"order": fit["order"], "rms": fit["rms"], "sigmaMax": fit["sigmaMax"], "noise": fit["noise"]}
     messages = [m for m in _messages(p, about, fit, True) if m["severity"] == "warning"]
     text = cell.netlist(fit, name, reference)
@@ -289,7 +290,6 @@ def place(p, ctx):
                       structure=fit["structure"], messages=fit["messages"], fileNoiseNotThermal=about["notThermal"])
         return Placed([], messages, exports=[ctx.stage(name + {"cnl": ".cnl", "vacask": ".inc", "ngspice": ".lib"}[export], text)], report=report)
 
-    sheet = cell.schematic(fit, reference)
     if sheet:
         made = {"name": name, "files": [ctx.stage(name + ".csch", sheet)]}
     else:

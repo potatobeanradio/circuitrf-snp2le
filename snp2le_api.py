@@ -249,12 +249,19 @@ def _fit(file: str, o: dict, say) -> dict:
         "noise": "thermal" if r.physical or (noise is not None and noise.ok) else "noiseless" if noise is None else "not added",
         "band": [float(r.freq[0]), float(r.freq[-1])], "messages": [str(m) for m in r.messages],
         "values": [[str(label), float(value), str(unit), number(r.value_drift.get(label))] for label, value, unit in r.value_rows],
+        **_circuit(ir),
+        "netlists": {"vacask": netlist.render_vacask(ir), "ngspice": netlist.render_ngspice(ir)},
+        "freq": [float(f) for f in r.freq], "file": waves(r.data_s), "model": waves(r.model_s),
+    }
+
+
+def _circuit(ir) -> dict:
+    """snp2le's circuit: its ports, elements and couplings."""
+    return {
         "ports": [str(p) for p in ir.ports], "physical": bool(ir.physical),
         "elements": [{"kind": e.kind, "name": e.name, "nodes": list(e.nodes), "value": float(e.value), "ctrl": list(e.ctrl),
                       "silent": e.kind == "R" and (e.noisy is False or (e.noisy is None and not ir.physical))} for e in ir.elements],
         "couplings": [[a, b, float(k)] for a, b, k in ir.couplings],
-        "netlists": {"vacask": netlist.render_vacask(ir), "ngspice": netlist.render_ngspice(ir)},
-        "freq": [float(f) for f in r.freq], "file": waves(r.data_s), "model": waves(r.model_s),
     }
 
 
