@@ -12,8 +12,6 @@ netlist circuitRF writes.
 
 ## Install
 
-**There is no release yet.** Until there is, clone this repository and link its folder (see [Develop](#develop)).
-
 In circuitRF, open Settings ▸ Plugins and pick snp2le from the list, or paste this repository's address. It needs a
 circuitRF newer than 1.11.1 and Python 3.10 or later; circuitRF installs snp2le itself for it.
 
@@ -45,7 +43,7 @@ circuitRF plugin run circuitrf.snp2le --set file=filter.s2p --set format=vacask 
 ## Develop
 
 In circuitRF, Settings ▸ Plugins ▸ **Link Folder…** and choose this folder: the plugin runs from here, and an edit takes
-effect the next time its window opens. No release is needed.
+effect the next time its window opens.
 
 ## Test
 
@@ -60,9 +58,14 @@ dotnet test tests/Ui.Tests --filter "FullyQualifiedName~Snp2le" --settings circu
 
 ## Release
 
-1. Set `version` in `plugin.json`, commit, and run `python3 tools/build_zip.py`. It prints the zip's SHA-256.
-2. Publish a release tagged `v<version>` with that zip attached.
-3. In circuitRF, add the version, its address and its SHA-256 to `plugins/index.json`, and sign the list.
+With circuitRF cloned beside this repository, set `version` in `plugin.json`, commit, and run:
+
+```
+tools/release.sh
+```
+
+It tests the plugin, builds the zip, publishes the GitHub release, and commits circuitRF's signed plugin list. `--check` stops before anything is
+published; `--help` says the rest.
 
 ## License
 
