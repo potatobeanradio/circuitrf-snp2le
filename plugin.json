@@ -1,0 +1,97 @@
+{
+  "apiVersion": 3,
+  "id": "circuitrf.snp2le",
+  "name": "snp2le",
+  "version": "1.0.0",
+  "summary": "A Touchstone file as a lumped-element cell: a passive macromodel of any N-port, or an inductor, capacitor, line, balun or coupler with real element values.",
+  "author": "circuitRF",
+  "license": "Apache-2.0 (snp2le)",
+  "homepage": "https://github.com/iic-jku/snp2le",
+
+  "run": { "python": { "entry": "main.py", "requiresPython": ">=3.10" } },
+
+  "kind": "panel",
+  "menu": "Models",
+  "contexts": [ { "instance": "SnP", "label": "Convert to Lumped Element…" } ],
+
+  "params": [
+    { "name": "file",          "label": "Touchstone file",   "kind": "file", "optional": true, "extensions": [".s1p", ".s2p", ".s3p", ".s4p", ".s5p", ".s6p", ".s7p", ".s8p", ".s9p"], "chars": 20 },
+    { "name": "mode",          "label": "Mode",              "kind": "choice", "options": ["Universal (any N-port)", "Structure-specific"], "default": "Universal (any N-port)" },
+    { "name": "structure",     "label": "Structure",         "kind": "choice", "default": "Inductor",
+      "options": ["Inductor", "Inductor (wideband)", "Inductor (center tap)", "MIM capacitor", "Tline (RLGC)", "Wilkinson (in-phase)", "Wilkinson (quadrature)", "Balun (transformer)", "Branch-line coupler"] },
+    { "name": "f_min",         "label": "Fit from",          "kind": "quantity", "unit": "Hz", "default": "0 Hz", "min": "0 Hz", "chars": 9 },
+    { "name": "f_max",         "label": "to",                "kind": "quantity", "unit": "Hz", "default": "0 Hz", "min": "0 Hz", "chars": 9 },
+    { "name": "dc_pin",        "label": "DC pin",            "kind": "bool", "default": true },
+
+    { "name": "max_order",     "label": "Max order",         "kind": "int", "min": 2, "max": 40, "default": 6, "chars": 4 },
+    { "name": "passivity",     "label": "Enforce passivity", "kind": "bool", "default": true },
+    { "name": "ceiling",       "label": "Passivity ceiling", "kind": "real", "min": 1.0, "max": 1.2, "default": 1.0, "chars": 6 },
+    { "name": "thermal_noise", "label": "Thermal noise",     "kind": "bool", "default": false },
+
+    { "name": "f_ext",         "label": "Extract at",        "kind": "quantity", "unit": "Hz", "default": "10 GHz", "min": "1 Hz", "chars": 8 },
+    { "name": "stages",        "label": "Stages",            "kind": "int", "min": 1, "max": 10, "default": 2, "chars": 4 },
+    { "name": "isolation",     "label": "Isolation R / loss", "kind": "bool", "default": true },
+    { "name": "basic",         "label": "Basic model",       "kind": "bool", "default": false },
+    { "name": "segments",      "label": "Segments",          "kind": "choice", "options": ["auto", "1", "2", "3"], "default": "auto" },
+    { "name": "center_tap",    "label": "Center tap",        "kind": "choice", "options": ["auto", "1", "2", "3"], "default": "auto" },
+    { "name": "peak_q",        "label": "Peak-Q weight",     "kind": "bool", "default": false },
+    { "name": "measured",      "label": "Measured data",     "kind": "bool", "default": false },
+
+    { "name": "format",        "label": "Export as",         "kind": "choice", "options": ["cell", "cnl", "vacask", "ngspice"], "default": "cell" },
+    { "name": "name",          "label": "Name",              "kind": "string", "default": "" },
+
+    { "name": "r_file",        "label": "File",              "kind": "readout" },
+    { "name": "r_model",       "label": "Model",             "kind": "readout" },
+    { "name": "r_band",        "label": "Fit range",         "kind": "readout" },
+    { "name": "r_rms",         "label": "RMS error",         "kind": "readout" },
+    { "name": "r_passive",     "label": "Passivity",         "kind": "readout" },
+    { "name": "r_order",       "label": "Order",             "kind": "readout" },
+    { "name": "r_noise",       "label": "Noise",             "kind": "readout" },
+    { "name": "r_version",     "label": "Fitted by",         "kind": "readout" }
+  ],
+
+  "ui": {
+    "title": "snp2le",
+    "size": [1440, 880],
+    "toolbar": [
+      { "button": "Fit", "icon": "run", "action": "fit" },
+      { "button": "Place Result as Cell", "icon": "place", "action": "commit" },
+      { "button": "Open in snp2le", "icon": "external", "action": "window" },
+      { "button": "Check for Updates", "icon": "update", "action": "updates" },
+      { "button": "Help", "icon": "help" }
+    ],
+    "layout": { "column": [
+      { "row": [
+        { "param": "file" }, { "param": "mode" }, { "param": "structure" }, { "param": "max_order" }, { "param": "passivity" },
+        { "param": "ceiling" }, { "param": "thermal_noise" }, { "param": "f_min" }, { "param": "f_max" }, { "param": "dc_pin" }
+      ], "labels": "above" },
+      { "row": [
+        { "param": "f_ext" }, { "param": "stages" }, { "param": "isolation" }, { "param": "basic" }, { "param": "segments" },
+        { "param": "center_tap" }, { "param": "peak_q" }, { "param": "measured" }
+      ], "labels": "above" },
+      { "split": "horizontal", "sizes": [1, 2.6], "children": [
+        { "split": "vertical", "sizes": [1, 1.4, 0.6], "children": [
+          { "group": "Conversion", "children": [
+            { "readout": "r_file" }, { "readout": "r_model" }, { "readout": "r_band" }, { "readout": "r_rms" },
+            { "readout": "r_passive" }, { "readout": "r_order" }, { "readout": "r_noise" }, { "readout": "r_version" }
+          ]},
+          { "view": "values", "kind": "table" },
+          { "messages": true }
+        ]},
+        { "tabs": [
+          { "title": "Design & Schematic", "view": "circuit", "kind": "schematic" },
+          { "title": "Plot", "split": "vertical", "children": [
+            { "split": "horizontal", "children": [
+              { "view": "magnitude1", "kind": "plot" }, { "view": "magnitude2", "kind": "plot" },
+              { "view": "magnitude3", "kind": "plot" }, { "view": "magnitude4", "kind": "plot" } ]},
+            { "split": "horizontal", "children": [
+              { "view": "phase1", "kind": "plot" }, { "view": "phase2", "kind": "plot" },
+              { "view": "phase3", "kind": "plot" }, { "view": "phase4", "kind": "plot" } ]}
+          ]},
+          { "title": "Smith", "view": "smith", "kind": "smith" }
+        ]}
+      ]}
+    ]}
+  },
+  "timeouts": { "action": 3600, "commit": 3600 }
+}
