@@ -360,6 +360,12 @@
           "ShowOnSchematic": true,
           "Dimension": "Resistance"
         }
+      ],
+      "LabelOffsets": [
+        [
+          260,
+          -325
+        ]
       ]
     },
     {
@@ -385,6 +391,12 @@
           "ShowOnSchematic": false,
           "Dimension": "Voltage"
         }
+      ],
+      "LabelOffsets": [
+        [
+          280,
+          -325
+        ]
       ]
     },
     {
@@ -535,7 +547,7 @@
     {
       "InstanceName": "K_Ls_h1_Ls_h2",
       "Symbol": "Mutual",
-      "X": 5000,
+      "X": 5300,
       "Y": 1300,
       "Rotation": "R0",
       "MirrorX": false,
@@ -888,6 +900,12 @@
           "ShowOnSchematic": false,
           "Dimension": "None"
         }
+      ],
+      "LabelOffsets": [
+        [
+          310,
+          -325
+        ]
       ]
     }
   ],

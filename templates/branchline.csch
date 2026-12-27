@@ -114,6 +114,12 @@
           "ShowOnSchematic": false,
           "Dimension": "Current"
         }
+      ],
+      "LabelOffsets": [
+        [
+          276,
+          -325
+        ]
       ]
     },
     {
@@ -132,6 +138,12 @@
           "ShowOnSchematic": true,
           "Dimension": "Resistance"
         }
+      ],
+      "LabelOffsets": [
+        [
+          260,
+          -325
+        ]
       ]
     },
     {
@@ -157,6 +169,12 @@
           "ShowOnSchematic": false,
           "Dimension": "Current"
         }
+      ],
+      "LabelOffsets": [
+        [
+          276,
+          -325
+        ]
       ]
     },
     {
@@ -175,6 +193,12 @@
           "ShowOnSchematic": true,
           "Dimension": "Resistance"
         }
+      ],
+      "LabelOffsets": [
+        [
+          260,
+          -325
+        ]
       ]
     },
     {
@@ -492,6 +516,12 @@
           "ShowOnSchematic": false,
           "Dimension": "None"
         }
+      ],
+      "LabelOffsets": [
+        [
+          120,
+          0
+        ]
       ]
     },
     {
@@ -517,6 +547,12 @@
           "ShowOnSchematic": false,
           "Dimension": "None"
         }
+      ],
+      "LabelOffsets": [
+        [
+          120,
+          0
+        ]
       ]
     },
     {

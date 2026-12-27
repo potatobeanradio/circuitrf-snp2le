@@ -119,6 +119,12 @@
           "ShowOnSchematic": true,
           "Dimension": "Inductance"
         }
+      ],
+      "LabelOffsets": [
+        [
+          60,
+          0
+        ]
       ]
     },
     {
@@ -325,6 +331,12 @@
           "ShowOnSchematic": false,
           "Dimension": "None"
         }
+      ],
+      "LabelOffsets": [
+        [
+          -80,
+          0
+        ]
       ]
     },
     {

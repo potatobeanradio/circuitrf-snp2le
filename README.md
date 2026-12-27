@@ -36,6 +36,7 @@ circuitRF plugin run circuitrf.snp2le --set file=filter.s2p --set format=vacask 
 | `cell.py` | the result as a cell: its name, its values and its netlist |
 | `template.py` | a structure's drawing: choosing it, taking out what the fit lacks, setting its values |
 | `templates/` | one drawn schematic per structure |
+| `docs/` | the Help pages, opened by the panel's Help button. Pictures are SVG, with a `-dark` twin for the dark theme |
 | `requirements.txt` | the snp2le release it was tested with |
 | `tools/` | makes the templates' netlists, the fits the template tests compare, and the release zip |
 | `circuitrf_plugin/` | circuitRF's Python helper, a copy of its `tools/plugin-python/circuitrf_plugin` |

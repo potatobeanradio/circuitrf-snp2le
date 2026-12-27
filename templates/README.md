@@ -14,6 +14,7 @@ template, so a coil reads as a coil, and sets its values. Design note: circuitRF
 - **Ports are Pins** `PIN1…PINn` in the file's port order, each labelled with its net (`p1`, `p2`, …).
   `inductor-ct` names its ports by role (`end1`, `end2`, `tap`), because the centre tap can be any of the file's
   three ports; the plugin numbers the Pins in the order the fit reports.
+- **The VAR block sits beside the circuit**, clear of it with every value filled in, so the placed cell fits one view.
 - **`0` is the cell's reference**, not global ground, once placed (note §4.5).
 
 ## One template per structure, drawn with every optional element

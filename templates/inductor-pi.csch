@@ -71,6 +71,12 @@
           "ShowOnSchematic": false,
           "Dimension": "Voltage"
         }
+      ],
+      "LabelOffsets": [
+        [
+          280,
+          -325
+        ]
       ]
     },
     {
@@ -113,6 +119,12 @@
           "ShowOnSchematic": true,
           "Dimension": "Capacitance"
         }
+      ],
+      "LabelOffsets": [
+        [
+          280,
+          -325
+        ]
       ]
     },
     {

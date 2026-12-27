@@ -447,6 +447,12 @@
           "ShowOnSchematic": false,
           "Dimension": "None"
         }
+      ],
+      "LabelOffsets": [
+        [
+          120,
+          0
+        ]
       ]
     },
     {

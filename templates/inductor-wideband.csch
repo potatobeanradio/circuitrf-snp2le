@@ -418,8 +418,8 @@
     {
       "InstanceName": "VAR1",
       "Symbol": "Var",
-      "X": -200,
-      "Y": -2800,
+      "X": -1000,
+      "Y": 2300,
       "Rotation": "R0",
       "MirrorX": false,
       "Disable": "None",
